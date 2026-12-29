@@ -101,9 +101,11 @@ org.apache.kafka.tools.ConfigCommandTest:
 - shouldAddDefaultBrokerDynamicConfig
 - shouldAllowDeletingNonExistingConfig
 - shouldAlterClientMetricsConfig
+- shouldAlterClusterMirrorConfig
 - shouldAlterGroupConfig
 - shouldAlterTopicConfig
 - shouldDescribeClientMetricsConfigWithoutEntityName
+- shouldDescribeClusterMirrorConfig
 - shouldDescribeConfigBrokerWithoutEntityName
 - shouldDescribeConfigSynonyms
 - shouldDescribeGroupConfigWithoutEntityName
@@ -119,12 +121,15 @@ org.apache.kafka.tools.ConfigCommandTest:
 - shouldFailIfUnrecognisedEntityType
 - shouldFailIfUnresolvableHost
 - shouldNotAlterClientMetricsConfigWithoutEntityName
+- shouldNotAlterClusterMirrorConfigWithEntityDefault
+- shouldNotAlterClusterMirrorConfigWithoutEntityName
 - shouldNotAlterGroupConfigWithoutEntityName
 - shouldNotAlterNonQuotaIpConfigsUsingBootstrapServer
 - shouldNotAlterNonQuotaNonScramUserOrClientConfigUsingBootstrapServer
 - shouldNotAlterScramClientConfigUsingBootstrapServer
 - shouldNotAlterUserScramCredentialAndClientQuotaConfigsSimultaneouslyUsingBootstrapServer
 - shouldNotCreateUserScramCredentialConfigWithUnderMinimumIterationsUsingBootstrapServer
+- shouldNotDescribeClusterMirrorConfigWithoutEntityName
 - shouldNotDescribeUserScramCredentialsWithEntityDefaultUsingBootstrapServer
 - shouldNotUpdateBrokerConfigIfMalformedBracketConfig
 - shouldNotUpdateBrokerConfigIfMalformedConfig
@@ -143,6 +148,7 @@ org.apache.kafka.tools.ConfigCommandTest:
 - shouldParseArgumentsForTopicsEntityTypeWithControllerBootstrap
 - shouldParseArgumentsForUsersEntityTypeWithBrokerBootstrap
 - shouldParseArgumentsForUsersEntityTypeWithControllerBootstrap
+- shouldPropagateUnsupportedVersionWhenAlteringClusterMirrorConfig
 - shouldRaiseInvalidConfigurationExceptionWhenAddingInvalidBrokerLoggerConfig
 - testAlterIpConfig
 - testDescribeAllBrokerConfig
@@ -219,6 +225,7 @@ org.apache.kafka.tools.ConsumerPerformanceTest:
 - testConfigWithUnrecognizedOption
 - testConfigWithoutTopicAndInclude
 - testConsumerConfigDeprecated
+- testConsumerListenerResetJoinTimeInSingleRound
 - testConsumerListenerWithAllPartitionRevokedAndAssigned
 - testConsumerListenerWithPartialPartitionRevokedAndAssigned
 - testConsumerListenerWithoutPartitionRevoked
@@ -240,11 +247,17 @@ org.apache.kafka.tools.DeleteRecordsCommandTest:
 - testExecuteDuplicatePartitionsWithoutCluster
 - testExecutePartitionErrorWithMockAdmin
 - testExecuteSuccessOutputWithMockAdmin
+- testExitCode
 - testOffsetFileNotExists
 - testParse
 - testParseInvalidJsonThrows
 - testWrongPartitions
 - testWrongVersion
+org.apache.kafka.tools.DescribedPartitionsTest:
+- testDeletedTopic
+- testMissingPartition
+- testOtherErrorIsThrown
+- testPartitionWithoutLeader
 org.apache.kafka.tools.DumpLogSegmentsTest:
 - testBatchAndRecordMetadataOutput
 - testDumpControlRecord
@@ -253,6 +266,8 @@ org.apache.kafka.tools.DumpLogSegmentsTest:
 - testDumpIndexMismatches
 - testDumpMetadataRecords
 - testDumpMetadataSnapshot
+- testDumpMirrorState
+- testDumpMirrorStateContinuesAfterInvalidRecords
 - testDumpProducerIdSnapshot
 - testDumpProducerIdSnapshotCorrupt
 - testDumpProducerIdSnapshotWithBatchMetadata
@@ -271,6 +286,11 @@ org.apache.kafka.tools.DumpLogSegmentsTest:
 - testIndexSanityCheck
 - testInvalidDecoderClass
 - testLegacyRecordBatchOutputFormat
+- testMirrorStateMessageParser
+- testMirrorStateMessageParserMalformedRecord
+- testMirrorStateMessageParserMissingKey
+- testMirrorStateMessageParserUnknownType
+- testMirrorStateMessageParserUnsupportedVersion
 - testOffsetsMessageParser
 - testPrintDataLog
 - testPrintDataLogPartialBatches
@@ -322,6 +342,8 @@ org.apache.kafka.tools.FeatureCommandTest:
 - testIncompatibleUpgradeFlags
 - testInvalidReleaseVersion
 - testLevelToString
+- testMirrorVersionCanBeEnabledAndDisabled
+- testMirrorVersionRequiresNewMetadataVersion
 - testParseNameAndLevel
 - testUpgradeMetadataVersionWithKraft
 - testUpgradeWithReleaseVersion
@@ -450,6 +472,9 @@ org.apache.kafka.tools.LineMessageReaderTest:
 - testNullMarkerHeaderKeyThrows
 - testNullMarkerWithHeaders
 - testParseHeaderEnabledWithCustomDelimiterAndVaryingNumberOfKeyValueHeaderPairs
+org.apache.kafka.tools.LogCompactionTesterTest:
+- testConsumeMessagesDoesNotStopAtEmptyPollBeforeEndOffset
+- testConsumeMessagesFailsWhenNoProgress
 org.apache.kafka.tools.LogDirsCommandTest:
 - shouldNotThrowWhenDuplicatedBrokers
 - shouldQueryAllBrokersIfNonSpecified
@@ -495,6 +520,12 @@ org.apache.kafka.tools.MetadataQuorumCommandUnitTest:
 - testRemoveControllerFailsWithVoterNotFound
 - testRemoveControllerSucceedsButUnregisterFails
 - testRemoveControllerWithUnregisterSuccess
+org.apache.kafka.tools.NativeImageConfigTest:
+- testBrokerConfigDefaultsAreRegistered
+- testPluginImplementationsAreRegistered
+- testRegisteredKafkaClassesExist
+- testUnregisteredPluginConstructorIsDetected
+- testUnregisteredPluginIsDetected
 org.apache.kafka.tools.ProducerPerformanceTest:
 - testBootstrapServer
 - testClientIdOverride
@@ -576,11 +607,14 @@ org.apache.kafka.tools.ShareConsumerPerformanceTest:
 - testConfigWithUnrecognizedOption
 - testConsumerConfigDeprecated
 - testDefaultClientId
+- testFailureOfLaterShareConsumerStopsTheOthers
 - testHeaderMatchBody
+- testInterruptStopsShareConsumers
 - testMessagesDeprecated
 - testMetricsRetrievedBeforeConsumerClosed
 - testNumOfRecordsNotPresent
 - testNumOfRecordsWithMessagesPresent
+- testTimeoutIsMaxTimeBetweenRecordsNotTotalTime
 org.apache.kafka.tools.StreamsResetterTest:
 - shouldDeleteTopic
 - shouldDetermineInternalTopicBasedOnTopicName1
@@ -641,6 +675,7 @@ org.apache.kafka.tools.TopicCommandTest:
 - testDescribeAndListTopicsWithoutInternalTopics
 - testDescribeAtMinIsrPartitions
 - testDescribeDoesNotFailWhenListingReassignmentIsUnauthorized
+- testDescribeMinIsrPartitionsWhenMinIsrLargerThanReplicationFactor
 - testDescribeReportOverriddenConfigs
 - testDescribeShouldSucceed
 - testDescribeUnavailablePartitions
@@ -654,9 +689,14 @@ org.apache.kafka.tools.TopicCommandTest:
 - testDescribeWithDescribeTopicsApiShouldSucceed
 - testInvalidTopicLevelConfig
 - testIsNotUnderReplicatedWhenAdding
+- testIsUnderMinIsrWhenMinIsrNotLargerThanReplicationFactor
+- testIsUnderMinIsrWithoutLeader
 - testListTopics
 - testListTopicsWithExcludeInternal
 - testListTopicsWithIncludeList
+- testMinIsrCountsAddingReplicasDuringReassignment
+- testMinIsrLargerThanReplicationFactorIsAtMinIsr
+- testMinIsrLargerThanReplicationFactorWithSingleReplica
 - testParseAssignment
 - testParseAssignmentDuplicateEntries
 - testParseAssignmentPartitionsOfDifferentSize
@@ -687,6 +727,7 @@ org.apache.kafka.tools.TransactionsCommandTest:
 - testForceTerminateTransaction
 - testForceTerminateTransactionTransactionalIdRequired
 - testListTransactions
+- testListTransactionsShowsEachTransactionOnceWhenSeveralBrokersListIt
 - testListTransactionsWithTransactionalIdPattern
 - testNewBrokerAbortTransaction
 - testOldBrokerAbortTransactionWithUnknownCoordinatorEpoch
@@ -708,6 +749,7 @@ org.apache.kafka.tools.consumer.ConsoleConsumerOptionsTest:
 - shouldExitOnInvalidConfigWithAutoOffsetResetAndConflictingFromBeginningUsingCommandProperty
 - shouldExitOnOffsetWithoutPartition
 - shouldExitOnUnrecognizedNewConsumerOption
+- shouldLoadMirrorStateMessageFormatter
 - shouldParseConfigsFromFileDeprecated
 - shouldParseConfigsFromFileUsingCommandConfig
 - shouldParseGroupIdFromBeginningGivenTogether
@@ -740,7 +782,9 @@ org.apache.kafka.tools.consumer.ConsoleConsumerTest:
 - shouldStopWhenOutputCheckErrorFails
 - shouldThrowTimeoutExceptionWhenTimeoutIsReached
 - shouldWorkWithoutTopicOption
-- testGroupMetadataMessageFormatter
+- testConsumerGroupMessageFormatter
+- testGroupMetadataMessageFormatterWithClassicGroupProtocol
+- testGroupMetadataMessageFormatterWithConsumerGroupProtocol
 - testOffsetsMessageFormatter
 - testTransactionLogMessageFormatter
 org.apache.kafka.tools.consumer.ConsoleShareConsumerOptionsTest:
@@ -771,10 +815,17 @@ org.apache.kafka.tools.consumer.ConsoleShareConsumerTest:
 - shouldThrowTimeoutExceptionWhenTimeoutIsReached
 - shouldUpgradeDeliveryCount
 - testRejectMessageOnError
+org.apache.kafka.tools.consumer.ConsumerGroupMessageFormatterTest:
+- testMessageFormatter
 org.apache.kafka.tools.consumer.DefaultMessageFormatterTest:
 - testDefaultMessageFormatter
 org.apache.kafka.tools.consumer.GroupMetadataMessageFormatterTest:
 - testMessageFormatter
+org.apache.kafka.tools.consumer.MirrorStateMessageFormatterTest:
+- testMalformedRecord
+- testMessageFormatter
+- testRoundTrip
+- testUnsupportedValueVersion
 org.apache.kafka.tools.consumer.NoOpMessageFormatterTest:
 - testNoOpMessageFormatter
 org.apache.kafka.tools.consumer.OffsetMessageFormatterTest:
@@ -791,12 +842,21 @@ org.apache.kafka.tools.consumer.group.ConsumerGroupCommandSaslAuthenticationTest
 - testConsumerGroupServiceWithAuthenticationSuccessWithClassicGroupProtocol
 - testConsumerGroupServiceWithAuthenticationSuccessWithConsumerGroupProtocol
 org.apache.kafka.tools.consumer.group.ConsumerGroupCommandTest:
+- testConsumerGroupStatesFromInvalidString
+- testConsumerGroupStatesFromString
+- testConsumerGroupTypesFromInvalidString
+- testConsumerGroupTypesFromString
+- testListWithUnrecognizedNewConsumerOption
 - testValidateRegexCommandWithInvalidRegex
 - testValidateRegexCommandWithValidRegex
 org.apache.kafka.tools.consumer.group.ConsumerGroupServiceTest:
 - testAdminRequestsForDescribeNegativeOffsets
 - testAdminRequestsForDescribeOffsets
 - testAdminRequestsForResetOffsets
+- testResetDoesNotWriteWhenGroupListingFails
+- testResetPreparesOffsetsForMissingGroupWhenStreamsDescribeIsUnsupported
+- testResetRejectsActiveStreamsGroup
+- testResetRejectsListedStreamsGroupWhenStreamsDescribeIsUnsupported
 org.apache.kafka.tools.consumer.group.DeleteConsumerGroupsTest:
 - testDeleteCmdAllGroups
 - testDeleteCmdNonExistingGroup
@@ -819,6 +879,7 @@ org.apache.kafka.tools.consumer.group.DeleteOffsetsConsumerGroupCommandIntegrati
 - testDeleteOffsetsOfStableConsumerGroupWithUnknownTopicPartition
 org.apache.kafka.tools.consumer.group.DescribeConsumerGroupTest:
 - testDescribeAllExistingGroups
+- testDescribeConsumerGroupWithDeletedTopic
 - testDescribeConsumerGroupWithoutLeaders
 - testDescribeExistingGroupWithNoMembers
 - testDescribeExistingGroups
@@ -862,10 +923,6 @@ org.apache.kafka.tools.consumer.group.ListConsumerGroupTest:
 - testListConsumerGroupsWithoutFilters
 - testListGroupCommandClassicProtocol
 - testListGroupCommandConsumerProtocol
-- testListWithUnrecognizedNewConsumerOption
-org.apache.kafka.tools.consumer.group.ListConsumerGroupUnitTest:
-- testConsumerGroupStatesFromString
-- testConsumerGroupTypesFromString
 org.apache.kafka.tools.consumer.group.ResetConsumerGroupOffsetTest:
 - testResetOffsetsAllTopicsAllGroups
 - testResetOffsetsByDuration
@@ -1036,6 +1093,7 @@ org.apache.kafka.tools.streams.DeleteStreamsGroupTest:
 - testDeleteWithUnrecognizedOption
 - testDeleteWithoutGroupOption
 org.apache.kafka.tools.streams.DescribeStreamsGroupTest:
+- testDescribeEmptyStreamsGroupShowsCommittedOffsets
 - testDescribeNonExistingStreamsGroup
 - testDescribeStreamsGroups
 - testDescribeWithUnrecognizedOption
@@ -1047,21 +1105,40 @@ org.apache.kafka.tools.streams.ListStreamsGroupTest:
 - testListStreamsGroupWithoutFilters
 - testListWithUnrecognizedNewOption
 org.apache.kafka.tools.streams.ResetStreamsGroupOffsetTest:
+- testConsumerGroupCommandRejectsEmptyStreamsGroup
+- testImportOffsetsBeforeGroupStarts
+- testImportRejectsConsumerGroup
+- testInternalTopicDeletionBeforeFirstStart
+- testRepeatResetBeforeFirstStart
+- testResetAllInputTopicsWithDeletedSourceTopic
+- testResetAllInputTopicsWithNewPartition
+- testResetExplicitRepartitionTopic
+- testResetInputTopicBeforeGroupStarts
+- testResetInputTopicRejectsConsumerGroup
+- testResetInputTopicToCurrentBeforeGroupStarts
+- testResetInputTopicWithNewPartition
 - testResetOffset
 - testResetOffsetsWithDeleteAllInternalTopics
+- testResetOffsetsWithDeleteInternalTopicRequiresExecute
 - testResetOffsetsWithDeleteInternalTopicsOption
 - testResetOffsetsWithDeleteSpecifiedInternalTopics
 - testResetOffsetsWithoutDryRunOrExecuteOption
 - testResetOffsetsWithoutGroupOption
+- testResetRejectsActiveGroup
+- testResetRejectsUnrelatedInputTopic
 - testResetWithUnrecognizedOption
+- testShiftInputTopicBeforeGroupStarts
+- testShiftSkipsUncommittedInputPartitions
 org.apache.kafka.tools.streams.StreamsGroupCommandTest:
 - testAdminRequestsForResetOffsets
 - testDeleteNonStreamsGroup
 - testDeleteStreamsGroup
+- testDescribeEmptyStreamsGroupShowsCommittedOffsets
+- testDescribeStableStreamsGroupIncludesCommittedUnassignedPartitions
 - testDescribeStreamsGroups
 - testDescribeStreamsGroupsGetOffsets
 - testDescribeStreamsGroupsWithTopologyAvailable
-- testDescribeStreamsGroupsWithTopologyNotStored
+- testDescribeStreamsGroupsWithUnavailableTopology
 - testExitCodeOnExecutionException
 - testExitCodeOnIllegalArguments
 - testExitCodeOnInterruptedException
@@ -1069,15 +1146,27 @@ org.apache.kafka.tools.streams.StreamsGroupCommandTest:
 - testGetCommittedOffsetsIncludesRepartitionTopics
 - testGetCommittedOffsetsWithMultipleSubtopologies
 - testGroupStatesFromString
+- testImportAllInputsDoesNotReadCommittedOffsets
 - testListStreamsGroups
 - testListStreamsGroupsWithStates
 - testListWithUnrecognizedOption
 - testPrintEmptyGroupState
+- testResetAllGroupsDoesNotInitializeAGroupThatDisappeared
+- testResetAllInputsBeforeFirstStartIsRejected
+- testResetAllInputsToCurrentUsesOneCommittedSnapshot
+- testResetAllInputsWithoutCommittedSourceOffsets
+- testResetOffsetsHelp
 - testResetOffsetsWithPartitionNotExist
+- testResetRejectsConflictingInputSelectorsBeforeCreatingAdmin
+- testResetReusesStreamsGroupDescription
+- testResetWhenNoStreamsGroupsExist
 - testRetrieveInternalTopics
 org.apache.kafka.tools.streams.TopologyDescriptionFormatterTest:
 - testFormatEmptyTopologyHasNoTrailingSpace
 - testFormatGlobalStore
+- testFormatGlobalStoreDefinedBeforeSubtopologiesDoesNotCollide
+- testFormatGlobalStoreIgnoresNonNumericSubtopologyIds
+- testFormatGlobalStoresInterleavedWithSubtopologiesFillUnusedIds
 - testFormatMultipleGlobalStoresAreSeparatedByBlankLine
 - testFormatMultipleSubtopologiesAreIndentedConsistently
 - testFormatRendersEmptySuccessorsAndPredecessorsAsNone

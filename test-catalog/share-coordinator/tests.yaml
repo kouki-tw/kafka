@@ -72,6 +72,7 @@ org.apache.kafka.coordinator.share.ShareCoordinatorServiceTest:
 - testWriteStateValidationsError
 - testWriteStateWhenNotStarted
 org.apache.kafka.coordinator.share.ShareCoordinatorShardTest:
+- testColdSnapshotResetsSnapshotUpdateCount
 - testDeleteNullMetadataImage
 - testDeletePartitionIdNonExistentInMetadataImage
 - testDeleteStateInvalidRequestData
@@ -80,10 +81,12 @@ org.apache.kafka.coordinator.share.ShareCoordinatorShardTest:
 - testDeleteTopicIdNonExistentInMetadataImage
 - testInitializeNullMetadataImage
 - testInitializePartitionIdNonExistentInMetadataImage
+- testInitializeStateHigherEpochResetsState
 - testInitializeStateIdempotent
 - testInitializeStateInvalidRequestData
 - testInitializeStateInvalidStateEpochRequestData
-- testInitializeStateNotIdempotentWhenStartOffsetChanges
+- testInitializeStateRetryPreservesConsumptionProgress
+- testInitializeStateSameEpochPreservesState
 - testInitializeStateSuccess
 - testInitializeTopicIdNonExistentInMetadataImage
 - testLastRedundantOffset
@@ -101,10 +104,11 @@ org.apache.kafka.coordinator.share.ShareCoordinatorShardTest:
 - testReadStateSummaryInvalidRequestData
 - testReadStateSummarySuccess
 - testReplayWithShareSnapshot
+- testSnapshotColdPartitionsConsidersUpdatesAfterColdSnapshot
 - testSnapshotColdPartitionsDoesNotPerpetuallySnapshot
 - testSnapshotColdPartitionsNoEligiblePartitions
 - testSnapshotColdPartitionsPartialEligiblePartitions
-- testSnapshotColdPartitionsSnapshotUpdateNotConsidered
+- testSnapshotColdPartitionsSnapshotsPendingUpdate
 - testSnapshotUpdateCountBoundary
 - testSubsequentWriteStateSnapshotEpochUpdatesSuccessfully
 - testWriteFailsOnUninitializedPartition
@@ -117,6 +121,7 @@ org.apache.kafka.coordinator.share.ShareCoordinatorShardTest:
 - testWriteStateFencedStateEpochError
 - testWriteStateInvalidLeaderEpochRequestData
 - testWriteStateInvalidPartitionRequestData
+- testWriteStateInvalidStateBatchRequestData
 - testWriteStateInvalidStateEpochRequestData
 - testWriteStateSuccess
 org.apache.kafka.coordinator.share.metrics.ShareCoordinatorMetricsTest:

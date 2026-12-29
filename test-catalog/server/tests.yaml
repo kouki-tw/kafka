@@ -6,11 +6,13 @@ org.apache.kafka.network.ProcessorTest:
 - testParseRequestHeaderWithDisabledApiVersion
 - testParseRequestHeaderWithUnsupportedApi
 - testParseRequestHeaderWithUnsupportedApiVersion
+- testParseRequestHeaderWithUnsupportedApiVersionsVersion
 org.apache.kafka.network.RequestConvertToJsonTest:
 - testAllApiVersionsResponseHandled
 - testAllRequestTypesHandled
 - testAllResponseTypesHandled
 - testClientInfoNode
+- testRecordsAreConvertedToSizeInBytes
 - testRequestDesc
 - testRequestDescMetrics
 - testRequestDescMetricsOmitsNonPositiveMetrics
@@ -20,6 +22,9 @@ org.apache.kafka.network.RequestTest:
 - testBuildEnvelopeResponse
 - testIncrementalAlterRequests
 - testJsonRequests
+- testLoggableForwardedRequests
+- testLoggableRequests
+- testLoggableResponses
 - testNonAlterRequestsNotTransformed
 org.apache.kafka.network.SocketServerConfigsTest:
 - testAnotherListenerListToEndPointsWithIpV6
@@ -31,6 +36,12 @@ org.apache.kafka.network.SocketServerConfigsTest:
 - testListenerListToEndPointsWithOneEndpoint
 - testListenerListToEndPointsWithUnderscores
 - testListenerListToEndPointsWithWildcard
+org.apache.kafka.network.metrics.RequestMetricsTest:
+- testDeprecatedRequestRateMetersAreLimited
+- testDeprecatedRequestRateTagsAreTruncated
+org.apache.kafka.security.authorizer.AclEntryTest:
+- testClusterMirror
+- testEveryConcreteResourceTypeHasSupportedOperations
 org.apache.kafka.security.authorizer.AuthorizerTest:
 - testAccessAllowedIfAllowAclExistsOnPrefixedResource
 - testAccessAllowedIfAllowAclExistsOnWildcardResource
@@ -101,6 +112,8 @@ org.apache.kafka.server.AssignmentsManagerTest:
 - testMismatchedInputDoesNotTriggerCompletion
 - testNoGlobalResponseError
 - testOneAssignmentFailsOneSucceeds
+- testRequestVersionFallsBackToMinimumMetadataVersion
+- testRequestVersionFollowsRequestHeaderVersion
 - testStartAndShutdown
 - testSuccessfulAssignment
 - testUnSuccessfulRequestCausesRetransmission
@@ -116,6 +129,8 @@ org.apache.kafka.server.AuthHelperTest:
 - testFilterByAuthorizedIsResilientToMismatchedAuthorizeResults
 - testPartitionByAuthorized
 - testPartitionByAuthorizedWithoutAuthorizer
+org.apache.kafka.server.BootstrapControllersAdminFailoverTest:
+- testAdminFindsNewControllerAfterFailover
 org.apache.kafka.server.BootstrapControllersIntegrationTest:
 - testAcls
 - testAclsByControllers
@@ -144,11 +159,7 @@ org.apache.kafka.server.BrokerFeaturesTest:
 - testEmpty
 - testIncompatibilitiesDueToAbsentFeature
 - testIncompatibilitiesDueToIncompatibleFeature
-org.apache.kafka.server.BrokerRegistrationRequestTest:
-- shouldRegisterWhenSupportedRangeAndNotMigrating
-- shouldRejectRegistrationWhenFeatureLevelTooHigh
-- shouldRejectRegistrationWithoutFeatureLevels
-- shouldRejectZkMigratingBrokerWhenFeatureLevelDoesNotSupportMigration
+- testMirrorVersionRequiresUnstableFeatures
 org.apache.kafka.server.ClientMetricsManagerTest:
 - testCacheEviction
 - testCacheEvictionWithMultipleClients
@@ -164,6 +175,9 @@ org.apache.kafka.server.ClientMetricsManagerTest:
 - testGetTelemetrySubscriptionAfterPushTelemetryUnknownCompressionSucceeds
 - testGetTelemetrySubscriptionAfterPushTelemetryUnknownSubscriptionSucceeds
 - testGetTelemetryUpdateSubscription
+- testGetTelemetryV0RejectsOneUuidClientInstanceId
+- testGetTelemetryV1RejectsReservedClientInstanceId
+- testGetTelemetryV1UsesClientInstanceIdFromRequestHeader
 - testGetTelemetryWithoutSubscription
 - testPushTelemetry
 - testPushTelemetryAfterPushIntervalTime
@@ -171,15 +185,19 @@ org.apache.kafka.server.ClientMetricsManagerTest:
 - testPushTelemetryCompressionTypeInvalid
 - testPushTelemetryConcurrentRequestAfterSubscriptionUpdate
 - testPushTelemetryConcurrentRequestNewClientInstance
+- testPushTelemetryExporterFailureIsIsolated
+- testPushTelemetryMalformedPayload
 - testPushTelemetryMetricsTooLarge
 - testPushTelemetryNextRequestPostTerminatingFlag
 - testPushTelemetryNullMetricsData
 - testPushTelemetryOnNewServer
-- testPushTelemetryPluginException
 - testPushTelemetryPluginTooLargeException
 - testPushTelemetrySubscriptionIdInvalid
 - testPushTelemetryTerminatingFlag
+- testPushTelemetryTerminatingFlagNotSetOnValidationFailure
 - testPushTelemetryThrottleError
+- testPushTelemetryV1RejectsReservedClientInstanceId
+- testPushTelemetryV1UsesClientInstanceIdFromRequestHeader
 - testRemoveConnection
 - testRemoveConnectionUnknownConnectionId
 - testUpdateSubscription
@@ -190,6 +208,7 @@ org.apache.kafka.server.ClientMetricsManagerTest:
 org.apache.kafka.server.CordonedLogDirsIntegrationTest:
 - testAlterPartitionWithCordonedLogDirs
 - testAlterReplicaWithCordonedLogDirs
+- testCordonRelativeLogDir
 - testCordonUncordonLogDirs
 - testCordonUnknownLogDirs
 - testDecommissionBroker
@@ -216,13 +235,21 @@ org.apache.kafka.server.DefaultAutoTopicCreationManagerTest:
 - testErrorCacheTTL
 - testGetTopicCreationErrorsWithMultipleTopics
 - testInflightTopicsAreNotRetriedConcurrently
+- testOnlySentRequestsAreLoggedAsSent
+- testRequestVersionFollowsRequestHeaderVersionChange
+- testStreamsInternalTopicsAreNotInflightAfterRequestCannotBeBuilt
 - testTopicCreationErrorCaching
+- testTopicCreationErrorCachingOnNullResponse
+- testTopicCreationErrorCachingOnRequestFailure
+- testTopicCreationErrorCachingUsesDefaultErrorMessageWhenMissing
 - testTopicCreationWithMetadataContext
+- testTopicsAreNotInflightAfterRequestCannotBeBuilt
 - testTopicsInBackoffAreNotRetried
 - testTopicsOutOfBackoffCanBeRetried
 org.apache.kafka.server.EligibleLeaderReplicasIntegrationTest:
 - testElrMemberCanBeElected
 - testElrMemberShouldBeKickOutWhenUncleanShutdown
+- testElrUsesReplicationFactorOfTargetPartition
 - testHighWatermarkShouldNotAdvanceIfUnderMinIsr
 - testLastKnownLeaderShouldBeElectedIfEmptyElr
 org.apache.kafka.server.EnvelopeUtilsTest:
@@ -233,29 +260,25 @@ org.apache.kafka.server.EnvelopeUtilsTest:
 - testPrincipalDeserializationFailureIsRejected
 org.apache.kafka.server.ExpiringErrorCacheTest:
 - testCapacityEnforcement
-- testCapacityWithDifferentTTLs
-- testClearOperation
 - testConcurrentPutAndGet
 - testConcurrentPutOperations
 - testConcurrentUpdates
 - testEmptyCache
 - testEvictionOrder
 - testExpiredEntriesCleanedOnPut
-- testExpiredEntryNotReturned
-- testGetMultipleTopics
-- testGetNonExistentTopic
 - testMixedExpiredAndValidEntries
 - testPutAndGet
+- testPutBatch
 - testSingleEntryCache
 - testStaleEntriesInQueueHandledCorrectly
 - testUpdateDoesNotLeaveStaleEntries
-- testUpdateExistingEntry
 - testZeroTTL
 org.apache.kafka.server.FetchSessionTest:
 - testCachedLeaderEpoch
 - testCachedPartitionEqualsAndHashCode
 - testDeprioritizesPartitionsWithRecordsOnly
 - testDivergingEpoch
+- testEmptyFollowerFullFetchCreatesNoSession
 - testFetchRequests
 - testFetchSessionCache_RoundRobinsIntoShards
 - testFetchSessionCache_RoundRobinsIntoShards_WhenIntegerOverflows
@@ -264,12 +287,27 @@ org.apache.kafka.server.FetchSessionTest:
 - testFetchSessionUpdateTopicIdsBrokerSide
 - testFetchSessionWithUnknownId
 - testFetchSessionWithUnknownIdOldRequestVersion
+- testFollowerFullFetchExceedingMaxPartitionsPerFetchSessionStillServesData
+- testFullFetchExceedingMaxPartitionsPerFetchSessionFallsBackToSessionless
+- testFullFetchWithUnauthorizedPartitionCreatesNoSession
+- testFullFetchWithUnknownPartitionCreatesSessionOnlyForFollower
+- testIncrementalFetchClosesSessionWhenCachedPartitionLosesAuthorization
+- testIncrementalFetchExceedingMaxPartitionsPerFetchSessionClosesSessionAndFallsBack
+- testIncrementalFetchExceedingMaxPartitionsPerFetchSessionDoesNotGrowSession
+- testIncrementalFetchNetZeroAtLimitSucceeds
+- testIncrementalFetchReachingExactLimitByAdditionSucceeds
 - testIncrementalFetchSession
 - testIncrementalFetchSessionWithIdsWhenSessionDoesNotUseIds
 - testIncrementalFetchSessionWithoutIdsWhenSessionUsesIds
+- testIncrementalFetchWithDuplicateForgottenPartitionCannotBypassLimit
+- testIncrementalFetchWithNewUnauthorizedPartitionClosesSession
+- testIncrementalFetchWithNewUnknownPartitionClosesSessionOnlyForConsumer
 - testLastFetchedEpoch
 - testMaybeResolveUnknownName
 - testNewSessionId
+- testPartitionBothFetchedAndForgottenDoesNotCountTowardsLimit
+- testPartitionBothFetchedAndForgottenIsNotServedWhenSessionIsFull
+- testPartitionBothFetchedAndForgottenIsRemovedFromSession
 - testPrivilegedSessionHandling
 - testResizeCachedSessions
 - testResolveUnknownPartitions
@@ -279,41 +317,33 @@ org.apache.kafka.server.FetchSessionTest:
 - testZeroSizeFetchSession
 org.apache.kafka.server.ForwardingManagerTest:
 - testFailedAuthentication
+- testFailedResponseCallbackDoesNotThrow
 - testForwardingManagerMetricsOnComplete
 - testForwardingManagerMetricsOnTimeout
 - testForwardingTimeoutAfterRetry
 - testForwardingTimeoutWaitingForControllerDiscovery
+- testForwardingTimeoutWhenErrorResponseCannotBeBuilt
+- testForwardingTimeoutWithManyUnknownTopicIds
+- testRequestVersionFollowsRequestHeaderVersionChange
 - testResponseCorrelationIdMismatch
 - testUnsupportedVersionFromNetworkClient
 - testUnsupportedVersions
+org.apache.kafka.server.InterBrokerOAuthIntegrationTest:
+- testReplicationWithBrokerLoginCallbackHandler
 org.apache.kafka.server.KRaftClusterTest:
 - testAbandonedFutureReplicaRecovered_mainReplicaInOfflineLogDir
 - testAbandonedFutureReplicaRecovered_mainReplicaInOnlineLogDir
-- testAuthorizerFailureFoundInControllerStartup
-- testClientQuotas
-- testClusterWithLowerCaseListeners
 - testControllerFailover
-- testCreateClusterAndClose
-- testCreateClusterAndCreateAndManyTopics
-- testCreateClusterAndCreateListDeleteTopic
 - testCreateClusterAndCreateTopicWithRemoteLogManagerInstantiation
 - testCreateClusterAndPerformReassignment
-- testCreateClusterAndRestartBrokerNode
 - testCreateClusterAndRestartControllerNode
-- testCreateClusterAndWaitForBrokerInRunningState
 - testCreateClusterWithAdvertisedHostAndPortDifferentFromSocketServer
 - testCreateClusterWithAdvertisedPortZero
-- testCreatePartitions
-- testCreateTopicsRespectsConfiguredMaxRecordsPerBatch
-- testDefaultClientQuotas
-- testDescribeKRaftVersion
 - testDescribeQuorumRequestToBrokers
 - testDescribeQuorumRequestToControllers
 - testDirectToControllerCommunicationFailsOnOlderMetadataVersion
-- testIncreaseNumIoThreads
 - testIncrementalAlterConfigs
 - testOldBootstrapMetadataFile
-- testOverlyLargeCreateTopics
 - testReconfigureControllerAuthorizer
 - testReconfigureControllerClientQuotas
 - testRegisteredControllerEndpoints
@@ -338,9 +368,20 @@ org.apache.kafka.server.KRaftTopicCreatorTest:
 - testEnvelopeResponseSuccessfulParsing
 - testEnvelopeResponseWithEnvelopeError
 - testEnvelopeResponseWithTopicErrors
+- testInnerRequestVersionFollowsRequestHeaderVersion
+- testInnerRequestVersionWithoutControllerApiVersions
+- testRequestVersionFollowsRequestHeaderVersionChange
 - testTimeoutException
 - testUnexpectedResponseType
 - testVersionMismatchException
+org.apache.kafka.server.KafkaRaftManagerTest:
+- testConstructorReleasesLockOnFailure
+- testConstructorReleasesResourcesWhenRaftClientCreationFails
+- testFailedConstructionKeepsExistingLock
+- testLogDirLockWhenBrokerOnlyWithSeparateMetadataDir
+- testLogDirLockWhenControllerOnly
+- testNodeIdPresent
+- testRaftManagerRegistersSslChannelBuilderForReconfiguration
 org.apache.kafka.server.LogManagerIntegrationTest:
 - testIOExceptionOnLogSegmentCloseResultsInRecovery
 - testRestartBrokerNoErrorIfMissingPartitionMetadata
@@ -353,22 +394,20 @@ org.apache.kafka.server.LogOffsetTest:
 - testGetOffsetsBeforeEarliestTime
 - testGetOffsetsBeforeLatestTime
 - testGetOffsetsForUnknownTopic
-org.apache.kafka.server.MetadataRequestTest:
-- testAliveBrokersWithNoTopics
-- testAllTopicsRequest
-- testAutoCreateTopicWithInvalidReplicationFactor
-- testAutoTopicCreation
-- testClusterIdIsValid
-- testClusterIdWithRequestVersion1
-- testIsInternal
-- testIsrAfterBrokerShutDownAndJoinsBack
-- testNoTopicsRequest
-- testPartitionInfoPreferredReplica
-- testPreferredReplica
-- testRack
-- testReplicaDownResponse
-- testTopicIdsInResponse
+org.apache.kafka.server.MessageMaxArrayLengthIntegrationTest:
+- testDefaultMaxArrayLength
+- testMaxArrayLengthFromServerProperties
+org.apache.kafka.server.MirrorApisTest:
+- testAuthorizeMirrorRequestChecksAuthorizationBeforeFeature
+- testAuthorizeMirrorRequestChecksFeatureBeforeForwarding
+- testAuthorizeMirrorRequestDisabled
+- testAuthorizeMirrorRequestNotForwarded
+- testAuthorizeMirrorRequestPasses
+- testAuthorizedTopicsBatchesIntoOneCall
+- testAuthorizedTopicsWithoutAuthorizer
+- testDisabledError
 org.apache.kafka.server.MonitorablePluginsIntegrationTest:
+- testMonitorableRemoteLogManagerPluginsWithClassPath
 - testMonitorableServerPlugins
 org.apache.kafka.server.NodeToControllerRequestThreadTest:
 - testAuthenticationExceptionHandling
@@ -380,6 +419,9 @@ org.apache.kafka.server.NodeToControllerRequestThreadTest:
 - testRetryTimeoutWhileControllerNotAvailable
 - testThreadNotStarted
 - testUnsupportedVersionHandling
+org.apache.kafka.server.ProcessRoleTest:
+- testFromString
+- testFromStringWithInvalidRole
 org.apache.kafka.server.RaftClusterSnapshotTest:
 - testSnapshotsGenerated
 org.apache.kafka.server.ReconfigurableQuorumIntegrationTest:
@@ -423,11 +465,24 @@ org.apache.kafka.server.config.DelegationTokenManagerConfigsTest:
 - testOverride
 org.apache.kafka.server.config.DynamicBrokerConfigTest:
 - testBrokerConfigSynonyms
+- testDynamicClusterMirrorConfigReconfigurableConfigs
+- testDynamicClusterMirrorConfigValidation
 - testValidateConfigTypesResolvesConfigProviders
 org.apache.kafka.server.config.DynamicConfigTest:
 - testGroupIsRemovedWhenDynamicConfigsAreRemoved
 org.apache.kafka.server.config.MinInSyncReplicasConfigTest:
 - testDefaultKafkaConfig
+org.apache.kafka.server.controller.ControllerRegistrationManagerTest:
+- testCreateAndClose
+- testCreateStartAndClose
+- testNoRegistrationWithUnsupportedMetadataVersion
+- testReRegistrationAfterDifferentIncarnationId
+- testReRegistrationAfterUnregister
+- testRegistration
+- testRequestVersionFollowsRequestHeaderVersion
+- testRetransmitRegistration
+- testRetransmitRegistrationAfterTimeout
+- testWrongIncarnationId
 org.apache.kafka.server.logger.LoggingControllerTest:
 - testLoggerLevelIsResolved
 org.apache.kafka.server.logger.RuntimeLoggerManagerTest:
@@ -439,6 +494,8 @@ org.apache.kafka.server.logger.RuntimeLoggerManagerTest:
 - testValidateRemoveRootLogLevelConfigNotAllowed
 - testValidateSetLogLevelConfig
 - testValidateSetRootLogLevelConfig
+org.apache.kafka.server.metrics.BrokerMetricNamesTest:
+- testMetrics
 org.apache.kafka.server.metrics.BrokerServerMetricsTest:
 - testIgnoredStaticVoters
 - testLastAppliedRecordOffset
@@ -446,6 +503,9 @@ org.apache.kafka.server.metrics.BrokerServerMetricsTest:
 - testMetadataApplyErrorCount
 - testMetadataLoadErrorCount
 - testMetricsExported
+org.apache.kafka.server.metrics.ClientMetricsConfigsTest:
+- testMatchingPatternMayContainEqualsSign
+- testMatchingPatternWithoutEqualsSignIsRejected
 org.apache.kafka.server.metrics.ClientMetricsInstanceMetadataTest:
 - testIsMatchMismatchFail
 - testIsMatchMultiplePatternValid
@@ -461,6 +521,9 @@ org.apache.kafka.server.metrics.ClientMetricsInstanceTest:
 - testMaybeUpdatePushRequestWithImmediateRetryFail
 - testMaybeUpdateRequestTimestampValid
 org.apache.kafka.server.metrics.ClientMetricsTelemetryPluginTest:
+- testExportErrorLogIsRateLimitedPerExporter
+- testExportMetricsIsolatesReceiverAndExporterFailures
+- testExportMetricsReturnsZeroWithoutFailures
 - testExportMetricsWithBothReceiverAndExporter
 - testExportMetricsWithDeprecatedReceiver
 - testExportMetricsWithDualImplementation
@@ -478,8 +541,24 @@ org.apache.kafka.server.metrics.LinuxIoMetricsCollectorTest:
 - testAllMetricsWithRealWorldValues
 - testReadProcFile
 - testUnableToReadNonexistentProcFile
+org.apache.kafka.server.metrics.MetricsTest:
+- testAsyncConsumerBrokerTopicMetricsBytesInOut
+- testBrokerStateMetric
+- testBrokerTopicMetricsUnregisteredAfterDeletingTopic
+- testClassicConsumerBrokerTopicMetricsBytesInOut
+- testClusterIdMetric
+- testGeneralBrokerTopicMetricsAreGreedilyRegistered
+- testJMXFilter
+- testKRaftControllerMetrics
+- testLinuxIoMetrics
+- testMetricsReporterAfterDeletingTopic
+- testUpdateJMXFilter
+- testYammerMetricsCountMetric
 org.apache.kafka.server.metrics.NodeMetricsTest:
 - testMetricsExported
+org.apache.kafka.server.mirror.MirrorCoordinatorRecordSerdeIntegrationTest:
+- testRecordsSurviveBrokerRestart
+- testTombstonesSurviveBrokerRestart
 org.apache.kafka.server.partition.AlterPartitionManagerTest:
 - testAuthorizationFailed
 - testBasic
@@ -491,6 +570,7 @@ org.apache.kafka.server.partition.AlterPartitionManagerTest:
 - testOneInFlight
 - testOverwriteWithinBatch
 - testPartitionMissingInResponse
+- testRequestVersionFollowsRequestHeaderVersionChange
 - testRetryOnAuthenticationFailure
 - testRetryOnUnsupportedVersionError
 - testSingleBatch
@@ -521,6 +601,7 @@ org.apache.kafka.server.quota.ClientQuotaManagerTest:
 - testSetAndRemoveDefaultUserQuota
 - testSetAndRemoveUserClientQuota
 - testSetAndRemoveUserQuota
+- testThrottleTimeCappedToIntRange
 - testUserQuotaParsingWithDefaultClientIdQuota
 org.apache.kafka.server.quota.ClientQuotasRequestTest:
 - testAlterClientQuotasBadIp
@@ -553,6 +634,9 @@ org.apache.kafka.server.quota.ControllerMutationQuotaManagerTest:
 - testPermissiveControllerMutationQuotaViolation
 - testStrictControllerMutationQuotaViolation
 - testThrottleTime
+org.apache.kafka.server.quota.QuotaFactoryTest:
+- testUserClientQuotaUpdaterConvertsEntityAndQuota
+- testUserClientQuotaUpdatersDispatchToManagers
 org.apache.kafka.server.quota.ReplicationQuotaManagerTest:
 - shouldExceedQuotaThenReturnBackBelowBoundAsTimePasses
 - shouldSupportWildcardThrottledReplicas
@@ -570,6 +654,54 @@ org.apache.kafka.server.replica.ReplicaTest:
 - testResetReplicaStateWhenNewLeaderIsElectedAndReplicaIsInSync
 - testResetReplicaStateWhenNewLeaderIsElectedAndReplicaIsNotInSync
 - testUpdateFetchState
+org.apache.kafka.server.requests.AllocateProducerIdsRequestTest:
+- testAllocateProducerIdsAfterBrokerRestart
+- testAllocateProducerIdsAfterControllerFailover
+- testAllocateProducerIdsSentToController
+- testAllocateProducerIdsSentToStandbyController
+- testAllocateProducerIdsWithInvalidBrokerEpoch
+- testAllocateProducerIdsWithUnknownBroker
+org.apache.kafka.server.requests.ApiVersionsRequestTest:
+- testApiVersionsRequest
+- testApiVersionsRequestAfterSaslHandshakeRequest
+- testApiVersionsRequestBeforeSaslHandshakeRequest
+- testApiVersionsRequestIncludesUnreleasedApis
+- testApiVersionsRequestMetadataClusterCheckFail
+- testApiVersionsRequestMetadataClusterCheckPass
+- testApiVersionsRequestThroughControllerListener
+- testApiVersionsRequestValidationV0
+- testApiVersionsRequestValidationV0ThroughControllerListener
+- testApiVersionsRequestValidationV3
+- testApiVersionsRequestWithLatestVersionAndUnstableVersionsDisabled
+- testApiVersionsRequestWithUnsupportedVersion
+- testApiVersionsRequestWithUnsupportedVersionAndUnstableVersionsDisabled
+- testApiVersionsRequestWithUnsupportedVersionOverSasl
+- testSaslAuthenticateRequestWithAdvertisedVersion
+org.apache.kafka.server.requests.BrokerRegistrationRequestTest:
+- shouldRegisterWhenSupportedRangeAndNotMigrating
+- shouldRejectRegistrationWhenFeatureLevelTooHigh
+- shouldRejectRegistrationWithoutFeatureLevels
+- shouldRejectZkMigratingBrokerWhenFeatureLevelDoesNotSupportMigration
+org.apache.kafka.server.requests.DeleteGroupsRequestTest:
+- testDeleteGroupsWithNewConsumerGroupProtocol
+- testDeleteGroupsWithOldConsumerGroupProtocol
+org.apache.kafka.server.requests.DescribeUserScramCredentialsRequestNotAuthorizedTest:
+- testDescribeNotAuthorized
+org.apache.kafka.server.requests.MetadataRequestTest:
+- testAliveBrokersWithNoTopics
+- testAllTopicsRequest
+- testAutoCreateTopicWithInvalidReplicationFactor
+- testAutoTopicCreation
+- testClusterIdIsValid
+- testClusterIdWithRequestVersion1
+- testIsInternal
+- testIsrAfterBrokerShutDownAndJoinsBack
+- testNoTopicsRequest
+- testPartitionInfoPreferredReplica
+- testPreferredReplica
+- testRack
+- testReplicaDownResponse
+- testTopicIdsInResponse
 org.apache.kafka.server.requests.ProduceRequestTest:
 - testBrokerDefaultMaxDecompressedMessageBytesAppliesToTopicWithoutOverride
 - testBrokerDefaultMaxDecompressedMessageBytesIsDynamicallyReconfigurable
@@ -584,6 +716,12 @@ org.apache.kafka.server.requests.ProduceRequestTest:
 - testZSTDProduceRequest
 org.apache.kafka.server.share.CachedSharePartitionTest:
 - testCachedSharePartitionEqualsAndHashCode
+org.apache.kafka.server.share.dlq.DefaultShareGroupDLQManagerTest:
+- testFetchThreadsAreNamedDaemonThreads
+- testStopIsIdempotent
+- testStopRunsQueuedReadsAndDoesNotInterruptRunningOnes
+- testStopTerminatesFetchExecutor
+- testStopWaitsForReadsAlreadyRunning
 org.apache.kafka.server.share.dlq.ShareGroupDLQRecordFetcherTest:
 - combination
 - many
@@ -592,6 +730,7 @@ org.apache.kafka.server.share.dlq.ShareGroupDLQRecordFetcherTest:
 - testAsyncReadResumeCompletesEmptyWhenProcessingThrows
 - testAsyncReadResumeWithNoProgressCompletesEmpty
 - testAsyncReadResumesLoopWhenPending
+- testBatchesStartingBeyondEndOffsetAreNotLoaded
 - testCompressedBatchAfterUncompressedRespectsCombinedBudget
 - testCompressedBatchExceedingDecompressedBudgetSkippedButLaterBatchStillCollected
 - testCompressedBatchExceedingDecompressedBudgetSkipsBatch
@@ -601,6 +740,7 @@ org.apache.kafka.server.share.dlq.ShareGroupDLQRecordFetcherTest:
 - testFetchRecordsAcrossMultipleReads
 - testFetchStopsOnceEnoughContentCollectedWithoutScanningWholeRange
 - testHardStopPreventsFurtherReads
+- testLegacyBatchBaseOffsetIsNeverRead
 - testLegacyCompressedBatchExceedingCumulativeCapSkipsBatchButLaterBatchStillCollected
 - testMissingPartitionResultYieldsNoRecords
 - testMultipleBatchesInSingleReadStopAtBudgetBetweenBatches
@@ -613,7 +753,9 @@ org.apache.kafka.server.share.dlq.ShareGroupDLQRecordFetcherTest:
 - testSingleReadWithUncompressedMagicV2AndLegacyCompressedBatchesAllCollected
 - testSingleRecordWithFabricatedLengthRejectedWithoutLargeAllocation
 - testUncompressedBatchStopsMidBatchOnceBudgetReached
+- testWantedBatchAfterOutOfOrderBatchIsStillCollected
 org.apache.kafka.server.share.dlq.ShareGroupDLQStateManagerTest:
+- testCoalesceProduceRequestsBuildsTopicIdVersionForRequestHeaderVersion
 - testCoalesceProduceRequestsDefersHandlersThatExceedPartitionBudget
 - testCoalesceProduceRequestsKeepsDifferentDlqTopicsSeparate
 - testCoalesceProduceRequestsMergesPartitionsForSameDlqTopic
@@ -624,17 +766,22 @@ org.apache.kafka.server.share.dlq.ShareGroupDLQStateManagerTest:
 - testCompleteHandlerSafelyIsolatesOneHandlersUncaughtExceptionFromOthers
 - testConstructorRejectsNullCacheHelper
 - testConstructorRejectsNullClient
+- testConstructorRejectsNullFetchExecutor
 - testConstructorRejectsNullLogReader
 - testConstructorRejectsNullShareGroupMetrics
 - testConstructorRejectsNullTime
 - testConstructorRejectsNullTimer
 - testCreateTopicBuilderPinsCreateTimeAlongsideDlqEnableConfig
+- testDLQRecordCopyDisabledIgnoresReservedHeadersOnSourceRecords
 - testDLQRecordCopyDisabledSkipsFetch
 - testDLQRecordCopyEnabled
 - testDLQRecordCopyEnabledButInvalidConfigSkipsFetch
+- testDLQRecordCopyEnabledDropsReservedOriginalHeaderWhenCorrespondingDLQHeaderOmitted
 - testDLQRecordCopyEnabledFetchesOnceAcrossProduceRetries
+- testDLQRecordCopyEnabledOriginalHeader
 - testDLQRecordCopyEnabledWithErrorOnLogRead
 - testDLQRecordCopyEnabledWithMixedLocalAndRemoteFetch
+- testDLQRecordCopyEnabledWithMixedOriginalHeadersPerRecord
 - testDLQRecordCopyEnabledWithMultipleLogReaderIterations
 - testDLQRecordCopyEnabledWithPartialLogReaderRecords
 - testDLQRecordCopyEnabledWithRemoteFetch
@@ -647,7 +794,9 @@ org.apache.kafka.server.share.dlq.ShareGroupDLQStateManagerTest:
 - testDlqCreateTopicPartialFailuresThenSucceeds
 - testDlqCreateTopicRetriesExhaustedFailsWithNetworkException
 - testDlqCreateTopicThenProduceSucceeds
+- testDlqCreateTopicsRequestVersionFollowsRequestHeaderVersionChange
 - testDlqEmptyTopicNameFailsValidation
+- testDlqExistingTopicWithoutDlqConfigAndPrefixMismatchReportsPrefixMismatch
 - testDlqExistingTopicWithoutDlqConfigFailsValidation
 - testDlqHappyPathExistingTopic
 - testDlqMultipleGroupsWithMixedOutcomes
@@ -656,12 +805,16 @@ org.apache.kafka.server.share.dlq.ShareGroupDLQStateManagerTest:
 - testDlqProduceFatalErrorFailsFuture
 - testDlqProduceNotLeaderOrFollowerExhaustsAndRecordsFailure
 - testDlqProducePartialFailuresThenSucceeds
+- testDlqProduceRequestVersionFollowsRequestHeaderVersion
+- testDlqProduceRequestVersionFollowsRequestHeaderVersionChange
 - testDlqProduceRetriesExhaustedFailsWithNetworkException
+- testDlqProduceUsesLatestVersionSupportedByLeader
 - testDlqRecordCopyFirstProduceRoundGoesOutBeforeLaterRoundResolves
 - testDlqRecordCopyRetryOfSameRoundDoesNotRefetchButNewRoundDoes
 - testDlqRecordCopyRoundBudgetResetAcrossMultipleProduceRounds
 - testDlqResolvesSourceTopicNameViaCacheHelperWhenMissing
 - testDlqTopicMissingAndAutoCreateDisabledFailsValidation
+- testDlqTopicMissingAndPrefixMismatchFailsValidation
 - testDlqTopicPrefixEmptyStringSkipsPrefixCheck
 - testDlqTopicPrefixMismatchFailsValidation
 - testDlqTopicStartingWithUnderscoreFailsValidation
@@ -669,7 +822,10 @@ org.apache.kafka.server.share.dlq.ShareGroupDLQStateManagerTest:
 - testDlqValidationFailureCompletesFutureSynchronously
 - testFetcherBudgetSplitsRoundEvenWhenSizeFloorWouldHaveRoomForMore
 - testMultipleAccumulatedHandlersInNodeRPCMap
+- testRecordIsProducedWithHeadersOnlyWhenFetchExecutorRejects
 - testResolveRoundSurvivesSynchronousExceptionFromMaybeFetchRecordData
+- testSourceRecordsAreNotReadWhenCopyIsDisabled
+- testSourceRecordsAreReadOnTheFetchExecutorNotTheCaller
 - testStartIsIdempotent
 - testStopWithoutStartIsNoOp
 org.apache.kafka.server.share.fetch.DelayedShareFetchKeyTest:
@@ -681,7 +837,7 @@ org.apache.kafka.server.share.fetch.PartitionMaxBytesStrategyTest:
 org.apache.kafka.server.share.fetch.PartitionRotateStrategyTest:
 - testRoundRobinStrategy
 - testRoundRobinStrategyWithEmptyPartitions
-- testRoundRobinStrategyWithSpecialSessionEpochs
+- testRoundRobinStrategyWithSinglePartition
 org.apache.kafka.server.share.fetch.RecordStateTest:
 - testRecordStateForId
 - testRecordStateValidateTransition
@@ -690,15 +846,19 @@ org.apache.kafka.server.share.fetch.ShareFetchTest:
 - testErrorInAllPartitions
 - testErrorInAllPartitionsWithMultipleTopicIdPartitions
 - testFilterErroneousTopicPartitions
+- testMaybeCompletePreservesPartitionOrder
 - testMaybeCompleteWithErroneousTopicPartitions
 - testMaybeCompleteWithException
 - testMaybeCompleteWithExceptionPartialFailure
 - testMaybeCompleteWithExceptionWithExistingErroneousTopicPartition
 - testMaybeCompleteWithPartialErroneousTopicPartitions
 org.apache.kafka.server.share.session.ShareSessionCacheTest:
+- testConnectionShareSessionKey
+- testMemberLeaveNotificationDoesNotEvictSessionReplacedDuringNotification
 - testNoShareGroupListenerRegistered
 - testRemoveAllSessions
 - testRemoveConnection
+- testRemoveIfConnectionMatches
 - testResizeCachedSessions
 - testShareGroupListenerEvents
 - testShareGroupListenerEventsMultipleGroups
@@ -729,6 +889,10 @@ org.apache.kafka.server.transaction.AddPartitionsToTxnManagerTest:
 - testAddPartitionsToTxnManagerMetrics
 - testAddTxnData
 - testGenerateRequests
+- testGenerateRequestsWithOnlyInflightNodesDoesNotReadMetadataVersion
+- testNamesWithSameHashCode
+- testRequestVersionFallsBackToMinimumMetadataVersion
+- testRequestVersionFollowsMetadataVersionChange
 - testTransactionCoordinatorResolution
 org.apache.kafka.server.util.NetworkPartitionMetadataClientTest:
 - testClose
@@ -753,6 +917,8 @@ org.apache.kafka.server.util.NetworkPartitionMetadataClientTest:
 - testListLatestOffsetsVersionMismatch
 - testMaxRetryAttemptsExhaustedOnDisconnect
 - testMaxRetryAttemptsExhaustedOnTimeout
+- testRequestVersionFallsBackToMinimumMetadataVersion
+- testRequestVersionFollowsMetadataVersionChange
 - testRetryOnDisconnect
 - testRetryOnTimeout
 org.apache.kafka.server.util.SchedulerTest:

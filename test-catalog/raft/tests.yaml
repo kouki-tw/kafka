@@ -100,6 +100,9 @@ org.apache.kafka.raft.FollowerStateTest:
 - testPreVoteIfHasNotFetchedFromLeaderYet
 org.apache.kafka.raft.KafkaNetworkChannelTest:
 - testFetchRequestDowngrade
+- testInboundResponseRequiresSource
+- testLatestRequestVersionsFollowEnableUnstableLastVersion
+- testOutboundRequestRequiresDestination
 - testSendAndDisconnect
 - testSendAndFailAuthentication
 - testSendAndReceiveOutboundRequest
@@ -333,6 +336,7 @@ org.apache.kafka.raft.KafkaRaftClientTest:
 - testHandleVoteRequestAsObserver
 - testHandleVoteRequestAsProspective
 - testHandleVoteRequestAsProspectiveWithVotedCandidate
+- testInconsistentClusterIdWarningIsThrottled
 - testInitializeAsCandidateAndBecomeLeaderQuorumOfThree
 - testInitializeAsCandidateAndOnlyVoter
 - testInitializeAsCandidateFromStateStore
@@ -364,6 +368,7 @@ org.apache.kafka.raft.KafkaRaftClientTest:
 - testListenerCommitCallbackAfterLeaderWrite
 - testMetrics
 - testNodeDirectoryId
+- testObserverDoesNotBusyPollAfterFetchTimeout
 - testObserverFetchWithNoLocalId
 - testObserverFollowerSendFetchToBestNode
 - testObserverGracefulShutdown
@@ -385,6 +390,7 @@ org.apache.kafka.raft.KafkaRaftClientTest:
 - testStaticVotersIgnoredWithBootstrapSnapshot
 - testUnattachedAsObserverDoesNotBecomeProspectiveAfterElectionTimeout
 - testUnattachedAsVoterCanBecomeFollowerAfterFindingLeader
+- testUnattachedObserverDoesNotBusyPollAfterElectionTimeout
 - testVoteRequestClusterIdValidation
 - testVoteRequestTimeout
 - testVoteResponseIgnoredAfterBecomingFollower
@@ -742,6 +748,7 @@ org.apache.kafka.raft.internals.KRaftControlRecordStateMachineTest:
 - testUpdateWithSnapshot
 - testUpdateWithSnapshotAndLogOverride
 - testUpdateWithoutSnapshot
+- testVotersRecordAppendedInTruncatedRangeIsRead
 org.apache.kafka.raft.internals.KafkaRaftLogTest:
 - testAdvanceLogStartOffsetAfterCleaning
 - testCleanupOlderSnapshots
@@ -819,7 +826,10 @@ org.apache.kafka.raft.internals.RecordsIteratorTest:
 - testCrcValidation
 - testEmptyRecords
 - testFileRecords
+- testFileRecordsSliceEndingInPartialBatchAfterGrowingBuffer
+- testFileRecordsSliceLargerThanBatchSize
 - testMemoryRecords
+- testRecordsEndingInPartialBatch
 - testWithAllSupportedControlRecords
 org.apache.kafka.raft.internals.RemoveVoterHandlerStateTest:
 - testCompleteFuture

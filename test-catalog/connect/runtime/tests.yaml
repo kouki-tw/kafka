@@ -97,7 +97,9 @@ org.apache.kafka.connect.integration.ConnectWorkerIntegrationTest:
 - testBrokerCoordinator
 - testCompactedDeletedOlderConnectorConfig
 - testCreateConnectorWithPausedInitialState
+- testCreateSinkConnectorWithInitialOffsets
 - testCreateSinkConnectorWithStoppedInitialStateAndModifyOffsets
+- testCreateSourceConnectorWithInitialOffsets
 - testCreateSourceConnectorWithStoppedInitialStateAndModifyOffsets
 - testDeleteConnectorCreatedWithPausedOrStoppedInitialState
 - testPatchConnectorConfig
@@ -615,6 +617,7 @@ org.apache.kafka.connect.runtime.WorkerTaskTest:
 - stopBeforeStarting
 - testCloseClosesManagedResources
 - testCloseClosesManagedResourcesIfSubclassThrows
+- testConnectorTypeMetricIsString
 - testErrorReporterConfigurationExceptionPropagation
 - testErrorReportersConfigured
 - updateMetricsOnListenerEventsForStartupPauseResumeAndFailure
@@ -669,16 +672,26 @@ org.apache.kafka.connect.runtime.WorkerTest:
 - testProducerConfigsWithoutOverrides
 - testReconfigureConnectorTasks
 - testRegularSourceOffsetsConsumerConfigs
+- testReplaceOffsetsSinkConnectorInvalidOffsetFailsBeforeAnyAdminWrite
+- testReplaceOffsetsSinkConnectorNoPreexistingOffsets
+- testReplaceOffsetsSinkConnectorWipesStalePartitions
+- testReplaceOffsetsSourceConnectorFrameworkManagedMessage
+- testReplaceOffsetsSourceConnectorNoPreexistingOffsets
+- testReplaceOffsetsSourceConnectorWipesStalePartitions
 - testResetOffsetsSinkConnector
 - testResetOffsetsSinkConnectorDeleteConsumerGroupError
 - testResetOffsetsSourceConnectorExactlyOnceSupportEnabled
 - testStartAndStopConnector
 - testStartConnectorFailure
 - testStartTaskFailure
+- testStartTaskFailureAfterConverterWrappingClosesConverterPlugins
+- testStartTaskFailureDuringConverterCreationClosesAlreadyCreatedConverter
+- testStartTaskFailureWhenWrappingConverterClosesRawConverter
 - testStartTaskWithTooManyTaskConfigsAndMaxEnforced
 - testStartTaskWithTooManyTaskConfigsButMaxNotEnforced
 - testStopInvalidConnector
 - testTaskStatusMetricsStatuses
+- testWarnWhenStartingSinkTaskWithConsumerGroupProtocol
 - testWorkerMetrics
 - testZombieFencing
 org.apache.kafka.connect.runtime.WorkerTransactionContextTest:
@@ -759,6 +772,13 @@ org.apache.kafka.connect.runtime.distributed.DistributedHerderTest:
 - testCreateConnectorAlreadyExists
 - testCreateConnectorConfigBackingStoreError
 - testCreateConnectorFailedValidation
+- testCreateConnectorWithInitialOffsets
+- testCreateConnectorWithInitialOffsetsConfigWriteFails
+- testCreateConnectorWithInitialOffsetsCreatedConcurrently
+- testCreateConnectorWithInitialOffsetsNotLeader
+- testCreateConnectorWithInitialOffsetsNullOffsetValue
+- testCreateConnectorWithInitialOffsetsPreconditionRecheckFails
+- testCreateConnectorWithInitialOffsetsReadsLatestConfigsBeforeWritingOffsets
 - testCreateConnectorWithInitialState
 - testDestroyConnector
 - testDoRestartConnectorAndTasksBoth
@@ -1016,10 +1036,14 @@ org.apache.kafka.connect.runtime.isolation.PluginUtilsTest:
 - testThirdPartyClasses
 - testTransformsClasses
 org.apache.kafka.connect.runtime.isolation.PluginsTest:
+- newConfigProviderShouldCloseConfigProviderWhenConfigureFails
 - newConfigProviderShouldConfigureWithPluginClassLoader
 - newConnectorShouldInstantiateWithPluginClassLoader
+- newConverterShouldCloseConverterWhenConfigureFails
 - newConverterShouldConfigureWithPluginClassLoader
+- newHeaderConverterShouldCloseHeaderConverterWhenConfigureFails
 - newHeaderConverterShouldConfigureWithPluginClassLoader
+- newInternalConverterShouldCloseConverterWhenConfigureFails
 - newPluginShouldInstantiateWithPluginClassLoader
 - newPluginShouldServiceLoadWithPluginClassLoader
 - newPluginsShouldConfigureWithPluginClassLoader
@@ -1110,14 +1134,30 @@ org.apache.kafka.connect.runtime.rest.RestServerConfigTest:
 - testListenersConfigAllowedValues
 - testListenersConfigNotAllowedValues
 - testValidHeaderConfigs
+org.apache.kafka.connect.runtime.rest.entities.ConnectorInfoTest:
+- testConvenienceConstructorLeavesOffsetsStatusNull
+- testDeserializeLegacyBodyWithoutOffsetsStatus
+- testOffsetsStatusOmittedWhenNull
+- testOffsetsStatusPresentWhenSet
+- testRoundTripWithOffsetsStatus
+- testRoundTripWithoutOffsetsStatus
+- testWithOffsetsStatus
 org.apache.kafka.connect.runtime.rest.entities.ConnectorOffsetsTest:
 - testConnectorOffsetsToMap
 org.apache.kafka.connect.runtime.rest.entities.ConnectorTypeTest:
 - testForValue
 - testToStringIsLowerCase
 org.apache.kafka.connect.runtime.rest.entities.CreateConnectorRequestTest:
+- testDeserializeNullOffsetValue
+- testDeserializeSinkInitialOffsets
+- testDeserializeSourceInitialOffsets
 - testForValue
+- testInitialOffsetsAbsentIsNull
+- testInitialOffsetsEmptyListIsEmptyMap
+- testInitialOffsetsOmittedWhenNull
+- testInitialOffsetsRoundTrip
 - testToTargetState
+- testUnknownFieldRejected
 org.apache.kafka.connect.runtime.rest.entities.PluginInfoTest:
 - testNoVersionFilter
 - testPluginInfoJsonSerialization
@@ -1149,6 +1189,7 @@ org.apache.kafka.connect.runtime.rest.resources.ConnectorsResourceTest:
 - testCreateConnectorNotLeader
 - testCreateConnectorWithControlSequenceInName
 - testCreateConnectorWithHeaders
+- testCreateConnectorWithInitialOffsets
 - testCreateConnectorWithPausedInitialState
 - testCreateConnectorWithRunningInitialState
 - testCreateConnectorWithSpecialCharsInName
@@ -1233,6 +1274,10 @@ org.apache.kafka.connect.runtime.standalone.StandaloneHerderTest:
 - testCreateAndStop
 - testCreateConnectorAlreadyExists
 - testCreateConnectorFailedValidation
+- testCreateConnectorWithInitialOffsets
+- testCreateConnectorWithInitialOffsetsConfigWriteFails
+- testCreateConnectorWithInitialOffsetsNullOffsetValue
+- testCreateConnectorWithInitialOffsetsOffsetsWriteFails
 - testCreateConnectorWithStoppedInitialState
 - testCreateSinkConnector
 - testCreateSourceConnector
